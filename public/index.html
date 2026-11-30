@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spawntel Ops Pager</title>
+  <style>
+    :root {
+      --bg-top: #07040D;
+      --bg-bot: #191031;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-strong: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.12);
+      --violet: #7C3AED;
+      --violet-soft: #A78BFA;
+      --violet-deep: #5B21B6;
+      --text: #FFFFFF;
+      --muted: #9CA3AF;
+      --pass: #4ADE80;
+      --fire: #F87171;
+      --steam: #FB923C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 0 0 14px var(--violet);
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--violet-soft);
+      margin: 12px 0 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(7, 4, 13, 0.72);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .prio-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .prio-btn {
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .prio-btn.active-normal { border-color: var(--violet); background: rgba(124, 58, 237, 0.25); }
+    .prio-btn.active-high { border-color: var(--steam); background: rgba(251, 146, 60, 0.2); color: #FED7AA; }
+    .prio-btn.active-urgent { border-color: var(--fire); background: rgba(248, 113, 113, 0.24); color: #FECACA; }
+    .btn {
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--violet);
+    }
+    .btn:hover { background: var(--violet-deep); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .btn-ghost:hover { background: var(--surface-strong); }
+    .btn-fire { background: #DC2626; }
+    .btn-fire:hover { background: #B91C1C; }
+    .voice-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: rgba(7, 4, 13, 0.45);
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 20px;
+    }
+    .status.ok { color: var(--pass); }
+    .status.err { color: var(--fire); }
+    .list-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(7, 4, 13, 0.45);
+      margin-bottom: 10px;
+    }
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(124, 58, 237, 0.25);
+      color: var(--violet-soft);
+    }
+    .pill-urgent { background: rgba(248, 113, 113, 0.22); color: var(--fire); }
+    .pill-high { background: rgba(251, 146, 60, 0.22); color: var(--steam); }
+    .pill-ok { background: rgba(74, 222, 128, 0.2); color: var(--pass); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--violet-soft); word-break: break-all; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
+    .login-box { max-width: 380px; margin: 90px auto; }
+    audio { width: 100%; margin-top: 8px; height: 36px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="loginView" class="card login-box hidden">
+      <div class="brand" style="margin-bottom:14px;">
+        <span class="dot"></span>
+        <h1>Spawntel Ops Pager</h1>
+      </div>
+      <p class="muted" style="margin:0 0 12px;">Enter your Operations passkey to send phone alerts and voice notes.</p>
+      <input id="passkeyInput" type="password" placeholder="Operations passkey" autocomplete="current-password" />
+      <div style="margin-top:12px;">
+        <button id="loginBtn" class="btn" style="width:100%;">Unlock Console</button>
+      </div>
+      <div id="loginStatus" class="status err"></div>
+    </section>
+
+    <main id="appView" class="hidden">
+      <header>
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Spawntel Ops Pager</h1>
+        </div>
+        <div class="row">
+          <button id="toggleSetupBtn" class="btn btn-ghost">Team Phone Setup</button>
+          <button id="logoutBtn" class="btn btn-ghost">Lock</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Send Mobile Alert / Ring Phone</h2>
+
+          <label for="targetSelect">Recipient</label>
+          <select id="targetSelect"></select>
+
+          <label>Urgency & Ring Mode</label>
+          <div class="prio-group">
+            <button type="button" class="prio-btn active-normal" data-prio="normal">Normal</button>
+            <button type="button" class="prio-btn" data-prio="high">High</button>
+            <button type="button" class="prio-btn" data-prio="urgent">URGENT RING</button>
+          </div>
+
+          <label for="titleInput">Alert Title</label>
+          <input id="titleInput" type="text" value="Spawntel Operations" maxlength="100" />
+
+          <label for="messageInput">Message</label>
+          <textarea id="messageInput" placeholder="Write your instruction or leave short if sending a voice note..."></textarea>
+
+          <div class="voice-box">
+            <div class="row" style="justify-content:space-between;">
+              <strong style="font-size:13px;">Voice Message (iOS + Android)</strong>
+              <span id="recTimer" class="muted">Not recording</span>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button type="button" id="recStartBtn" class="btn btn-ghost">Record Voice</button>
+              <button type="button" id="recStopBtn" class="btn btn-fire hidden">Stop</button>
+              <button type="button" id="recClearBtn" class="btn btn-ghost hidden">Clear Audio</button>
+            </div>
+            <audio id="audioPreview" controls class="hidden"></audio>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button id="sendBtn" class="btn" style="width:100%;">Send Notification</button>
+          </div>
+          <div id="sendStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>Recent Deliveries</h2>
+          <div id="alertsList" class="muted">No alerts sent yet.</div>
+        </section>
+      </div>
+
+      <section id="setupPanel" class="card hidden" style="margin-top:18px;">
+        <h2>Team Phone Setup (iPhone & Android)</h2>
+        <p class="muted" style="margin:0 0 14px;">
+          Each member installs the free <strong>ntfy</strong> app (App Store or Play Store), subscribes to their two private channels below, and sets a loud custom alarm ringtone on their <strong>Urgent Ring</strong> channel. Notifications arrive even when the app is closed.
+        </p>
+
+        <div class="row" style="margin-bottom:14px;">
+          <input id="newMemberName" type="text" placeholder="Add member name" style="flex:1; min-width:160px;" />
+          <input id="newMemberRole" type="text" placeholder="Role (e.g. Delivery)" style="flex:1; min-width:160px;" />
+          <button id="addMemberBtn" class="btn">Add Member</button>
+        </div>
+
+        <div id="rosterList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      priority: 'normal',
+      roster: null,
+      mediaRecorder: null,
+      chunks: [],
+      audioBase64: null,
+      audioExt: 'webm',
+      recInterval: null,
+      recSeconds: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function boot() {
+      const auth = await api('/api/auth/status');
+      if (auth.authenticated) {
+        showApp();
+      } else {
+        $('loginView').classList.remove('hidden');
+        $('appView').classList.add('hidden');
+        $('passkeyInput').focus();
+      }
+    }
+
+    async function showApp() {
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      await Promise.all([loadRoster(), loadAlerts()]);
+    }
+
+    async function loadRoster() {
+      const data = await api('/api/roster');
+      state.roster = data;
+      const sel = $('targetSelect');
+      sel.innerHTML = `<option value="all">All Team (Broadcast)</option>` +
+        data.members.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.role)})</option>`).join('');
+
+      const list = $('rosterList');
+      const allBlock = `
+        <div class="list-item">
+          <div class="list-head"><span>All Team Broadcast Channel</span><span class="pill">SHARED</span></div>
+          <div class="mono" style="margin-top:6px;">${escapeHtml(data.allTopic)}</div>
+        </div>
+      `;
+      const memberBlocks = data.members.map((m) => `
+        <div class="list-item">
+          <div class="list-head">
+            <span>${escapeHtml(m.name)} <span class="muted">(${escapeHtml(m.role)})</span></span>
+            <button class="btn btn-ghost" onclick="deleteMember('${escapeHtml(m.id)}')">Remove</button>
+          </div>
+          <div class="muted" style="margin-top:6px;">Normal channel: <span class="mono">${escapeHtml(m.topic)}</span></div>
+          <div class="muted" style="margin-top:4px;">Urgent Ring channel: <span class="mono">${escapeHtml(m.urgentTopic)}</span></div>
+        </div>
+      `).join('');
+      list.innerHTML = allBlock + memberBlocks;
+    }
+
+    window.deleteMember = async (id) => {
+      await api(`/api/roster/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      await loadRoster();
+    };
+
+    async function loadAlerts() {
+      const data = await api('/api/alerts');
+      const box = $('alertsList');
+      if (!data.alerts.length) {
+        box.innerHTML = '<div class="muted">No alerts sent yet.</div>';
+        return;
+      }
+      box.innerHTML = data.alerts.slice(0, 20).map((a) => {
+        const prioClass = a.priority === 'urgent' ? 'pill-urgent' : (a.priority === 'high' ? 'pill-high' : '');
+        const when = new Date(a.sentAt).toLocaleString();
+        return `
+          <div class="list-item">
+            <div class="list-head">
+              <span>${escapeHtml(a.targetLabel)}</span>
+              <span class="pill ${prioClass}">${escapeHtml(a.priority.toUpperCase())}${a.hasAudio ? ' + VOICE' : ''}</span>
+            </div>
+            <div style="font-size:13px; margin-top:6px;">${escapeHtml(a.message)}</div>
+            <div class="muted" style="margin-top:6px;">${escapeHtml(when)} · Delivered ${a.okCount}/${a.totalCount}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Priority buttons
+    document.querySelectorAll('.prio-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.priority = btn.dataset.prio;
+        document.querySelectorAll('.prio-btn').forEach((b) => {
+          b.className = 'prio-btn';
+        });
+        btn.classList.add(`active-${state.priority}`);
+        $('sendBtn').textContent = state.priority === 'urgent' ? 'RING PHONE NOW (URGENT)' : 'Send Notification';
+      });
+    });
+
+    // Voice recording
+    function pickMimeType() {
+      const types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+      for (const t of types) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+      }
+      return '';
+    }
+
+    $('recStartBtn').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = pickMimeType();
+        state.chunks = [];
+        state.audioBase64 = null;
+        state.audioExt = mime.includes('mp4') ? 'm4a' : 'webm';
+        state.mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+
+        state.mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) state.chunks.push(e.data);
+        };
+        state.mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(state.chunks, { type: mime || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            state.audioBase64 = reader.result;
+            $('audioPreview').src = URL.createObjectURL(blob);
+            $('audioPreview').classList.remove('hidden');
+            $('recClearBtn').classList.remove('hidden');
+            $('recTimer').textContent = `Ready (${Math.max(1, Math.round(blob.size / 1024))} KB)`;
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        state.mediaRecorder.start();
+        state.recSeconds = 0;
+        $('recStartBtn').classList.add('hidden');
+        $('recStopBtn').classList.remove('hidden');
+        $('recTimer').textContent = 'Recording 0s...';
+        state.recInterval = setInterval(() => {
+          state.recSeconds++;
+          $('recTimer').textContent = `Recording ${state.recSeconds}s...`;
+        }, 1000);
+      } catch (err) {
+        $('sendStatus').className = 'status err';
+        $('sendStatus').textContent = 'Mic access blocked: ' + err.message;
+      }
+    });
+
+    $('recStopBtn').addEventListener('click', () => {
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+      }
+      clearInterval(state.recInterval);
+      $('recStopBtn').classList.add('hidden');
+      $('recStartBtn').classList.remove('hidden');
+    });
+
+    $('recClearBtn').addEventListener('click', () => {
+      state.audioBase64 = null;
+      $('audioPreview').src = '';
+      $('audioPreview').classList.add('hidden');
+      $('recClearBtn').classList.add('hidden');
+      $('recTimer').textContent = 'Not recording';
+    });
+
+    // Send alert
+    $('sendBtn').addEventListener('click', async () => {
+      const status = $('sendStatus');
+      status.className = 'status';
+      status.textContent = 'Sending...';
+      $('sendBtn').disabled = true;
+      try {
+        const res = await api('/api/send', {
+          method: 'POST',
+          body: JSON.stringify({
+            targetId: $('targetSelect').value,
+            title: $('titleInput').value.trim(),
+            message: $('messageInput').value.trim(),
+            priority: state.priority,
+            audioBase64: state.audioBase64,
+            audioExt: state.audioExt
+          })
+        });
+        status.className = 'status ok';
+        status.textContent = `Sent to ${res.alert.targetLabel} (${res.alert.okCount}/${res.alert.totalCount} delivered).`;
+        $('messageInput').value = '';
+        $('recClearBtn').click();
+        await loadAlerts();
+      } catch (err) {
+        status.className = 'status err';
+        status.textContent = err.message;
+      } finally {
+        $('sendBtn').disabled = false;
+      }
+    });
+
+    // Login / Logout / Setup
+    async function doLogin() {
+      $('loginStatus').textContent = '';
+      try {
+        await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ passkey: $('passkeyInput').value })
+        });
+        $('passkeyInput').value = '';
+        await showApp();
+      } catch (err) {
+        $('loginStatus').textContent = err.message;
+      }
+    }
+    $('loginBtn').addEventListener('click', doLogin);
+    $('passkeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      await api('/api/auth/logout', { method: 'POST' });
+      location.reload();
+    });
+
+    $('toggleSetupBtn').addEventListener('click', () => {
+      $('setupPanel').classList.toggle('hidden');
+    });
+
+    $('addMemberBtn').addEventListener('click', async () => {
+      const name = $('newMemberName').value.trim();
+      const role = $('newMemberRole').value.trim();
+      if (!name) return;
+      await api('/api/roster', { method: 'POST', body: JSON.stringify({ name, role }) });
+      $('newMemberName').value = '';
+      $('newMemberRole').value = '';
+      await loadRoster();
+    });
+
+    boot();
+  </script>
+</body>
+</html>
